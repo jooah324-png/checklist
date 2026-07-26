@@ -48,8 +48,10 @@
   .day { background: #1c2129; border: 1px solid #2b323d; border-radius: 10px; overflow: hidden; }
   .day-head {
     padding: 8px 12px; font-weight: 700; font-size: 13px; background: #242b35; color: #dbe2ea;
-    display: flex; align-items: center; gap: 6px;
+    display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; -webkit-user-select: none;
   }
+  .day-head .chev { font-size: 10px; color: #6d7885; width: 12px; flex: none; }
+  .day.collapsed .task-list { display: none; }
   .day.holiday .day-head { background: #2c1b22; color: #ff6b81; }
   .day-head .date { font-size: 11.5px; font-weight: 600; color: #6d7885; }
   .day.holiday .day-head .date { color: #c96b7a; }
@@ -216,7 +218,7 @@
     <input type="file" id="importFile" accept=".json" style="display:none">
     <button class="btn" id="syncBtn">실시간 동기화 설정</button>
     <span class="sync-status" id="syncStatus">동기화: 사용 안 함 (이 기기에만 저장)</span>
-    <span class="hint" style="margin-left:auto">v12</span>
+    <span class="hint" style="margin-left:auto">v13</span>
   </footer>
 </div>
 <!-- 날짜 선택 다이얼로그 -->
@@ -236,11 +238,12 @@
 <!-- 새 주 시작 다이얼로그 -->
 <div class="overlay" id="newWeekOverlay">
   <div class="dialog">
-    <h2>새 주 시작</h2>
+    <h2>주 마감 정리</h2>
     <p>완료된 업무는 삭제됩니다. 남아 있는 잔여 업무는 어떻게 할까요?</p>
     <div class="opts">
-      <button class="opt primary" id="nwCarry"><b>잔여 업무 이월</b><small>미완료 업무를 전체 과업 리스트로 옮겨 새 주에 다시 배치</small></button>
-      <button class="opt" id="nwKeep"><b>요일에 그대로 두기</b><small>미완료 업무를 지금 요일 위치에 유지한 채 완료분만 정리</small></button>
+      <button class="opt primary" id="nwNext"><b>다음 주로 강제 이월</b><small>미완료 업무를 다음 주 같은 요일로 옮기고 이번 주를 마감</small></button>
+      <button class="opt" id="nwCarry"><b>전체 과업 리스트로 이월</b><small>미완료 업무를 리스트로 옮겨 다시 배치</small></button>
+      <button class="opt" id="nwKeep"><b>요일에 그대로 두기</b><small>미완료 업무를 지금 위치에 유지한 채 완료분만 정리</small></button>
       <button class="opt cancel" id="nwCancel">취소</button>
     </div>
   </div>
@@ -358,12 +361,19 @@
   /* ---- day sections (주말 + 대한민국 공휴일 표시) ----
      왼쪽 열: 월·화·수 / 오른쪽 열: 목·금·토·일 */
   var daysEl = document.getElementById('days');
+  var collapsedMap = {};   // '주키:요일키' → true/false (사용자 조작 기억)
+  function setCollapsed(sec, key, val) {
+    collapsedMap[key] = val;
+    sec.classList.toggle('collapsed', val);
+    sec.querySelector('.chev').textContent = val ? '▸' : '▾';
+  }
   function buildDays() {
     daysEl.innerHTML = '';
     var colL = document.createElement('div'); colL.className = 'day-col';
     var colR = document.createElement('div'); colR.className = 'day-col';
     daysEl.appendChild(colL); daysEl.appendChild(colR);
     var base = viewWeekDate();
+    var today = new Date(); today.setHours(0, 0, 0, 0);
     DAYS.forEach(function (d, idx) {
       var date = new Date(base); date.setDate(base.getDate() + idx);
       var holidayName = HOLIDAYS[ymd(date)] || null;
@@ -372,12 +382,20 @@
       var sec = document.createElement('section');
       sec.className = 'day' + (isRed ? ' holiday' : '');
       sec.innerHTML =
-        '<div class="day-head">' + d.name +
+        '<div class="day-head"><span class="chev">▾</span>' + d.name +
         ' <span class="date">' + fmt(date) + '</span>' +
         (badge ? ' <span class="badge-holiday">' + badge + '</span>' : '') +
         ' <span class="cnt" id="cnt-' + d.key + '"></span></div>' +
         '<div class="task-list" data-loc="' + d.key + '" id="list-' + d.key + '"></div>';
       (idx < 3 ? colL : colR).appendChild(sec);
+      // 접기: 사용자가 조작한 적 있으면 그 상태, 없으면 "지난 요일"은 자동 접힘
+      var ckey = ymd(base) + ':' + d.key;
+      sec.dataset.ckey = ckey;
+      var collapsed = (ckey in collapsedMap) ? collapsedMap[ckey] : (date < today);
+      setCollapsed(sec, ckey, collapsed);
+      sec.querySelector('.day-head').addEventListener('click', function () {
+        setCollapsed(sec, ckey, !sec.classList.contains('collapsed'));
+      });
     });
     var end = new Date(base); end.setDate(base.getDate() + 6);
     document.getElementById('weekRange').textContent =
@@ -616,6 +634,11 @@
     drag.ghost.style.top = (y - drag.offsetY) + 'px';
 
     var el = document.elementFromPoint(x, y);
+    // 접힌 요일 위로 드래그하면 자동으로 펼침
+    var daySec = el ? el.closest('.day') : null;
+    if (daySec && daySec.classList.contains('collapsed')) {
+      setCollapsed(daySec, daySec.dataset.ckey, false);
+    }
     var list = el ? el.closest('.task-list') : null;
     document.querySelectorAll('.task-list.drag-over').forEach(function (l) {
       if (l !== list) l.classList.remove('drag-over');
@@ -722,7 +745,20 @@
   /* ---- new week: 잔여 업무 이월 다이얼로그 ---- */
   var nwOverlay = document.getElementById('newWeekOverlay');
   document.getElementById('newWeekBtn').addEventListener('click', function () {
+    // "다음 주" 화면에서는 그 다음 주가 없으므로 강제 이월 옵션 숨김
+    document.getElementById('nwNext').style.display = (viewOffset === 0) ? '' : 'none';
     nwOverlay.classList.add('show');
+  });
+  document.getElementById('nwNext').addEventListener('click', function () {
+    var vk = viewWeekKey();
+    var nd = viewWeekDate(); nd.setDate(nd.getDate() + 7);
+    var nk = ymd(nd);
+    function target(t) { return t.loc !== 'backlog' && t.loc !== 'memo' && t.week === vk; }
+    state.tasks = state.tasks.filter(function (t) { return !(target(t) && t.done); });
+    state.tasks.forEach(function (t) { if (target(t)) t.week = nk; });
+    nwOverlay.classList.remove('show');
+    setWeekView(1);   // 이월 결과를 바로 다음 주 화면으로 보여줌
+    persistAndRender();
   });
   document.getElementById('nwCancel').addEventListener('click', function () {
     nwOverlay.classList.remove('show');
