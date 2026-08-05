@@ -113,19 +113,21 @@
   .chip.normal { background: #2c3542; color: #a7b4c4; }
   .chip.urgent { background: rgba(255, 77, 109, .16); color: #ff5c78; }
   .chip.nonwork { background: rgba(56, 182, 255, .16); color: #4dc3ff; }
-  .due {
-    flex: none; font-size: 11px; color: #93a0b0; cursor: pointer; border: none; background: none;
-    font-family: inherit; padding: 2px 4px; border-radius: 5px;
+  .slot {
+    flex: none; font-size: 10.5px; font-weight: 700; border-radius: 10px; padding: 2px 8px;
+    cursor: pointer; border: none; font-family: inherit;
   }
-  .due.overdue { color: #ff5c78; font-weight: 700; }
-  .due.empty { color: #4d5866; }
+  .slot.empty { background: none; color: #4d5866; font-weight: 400; font-size: 11px; }
+  .slot.am  { background: rgba(77, 208, 225, .16); color: #4dd0e1; }
+  .slot.pm  { background: rgba(255, 178, 36, .16); color: #ffc94d; }
+  .slot.eve { background: rgba(179, 136, 255, .18); color: #c5a3ff; }
   .del {
     flex: none; border: none; background: none; color: #56616e; font-size: 15px;
     cursor: pointer; padding: 0 2px; line-height: 1; font-family: inherit;
   }
   .del:active { color: #ff5c78; }
   /* backlog·memo 카드: 업무 내용만 표시 */
-  .backlog-panel .task .chk, .backlog-panel .task .chip, .backlog-panel .task .due { display: none; }
+  .backlog-panel .task .chk, .backlog-panel .task .chip, .backlog-panel .task .slot { display: none; }
 
   /* 기억해둘 일: 앰버 포인트 */
   .memo-head { background: #241d0d; color: #ffc94d; }
@@ -218,23 +220,9 @@
     <input type="file" id="importFile" accept=".json" style="display:none">
     <button class="btn" id="syncBtn">실시간 동기화 설정</button>
     <span class="sync-status" id="syncStatus">동기화: 사용 안 함 (이 기기에만 저장)</span>
-    <span class="hint" style="margin-left:auto">v13</span>
+    <span class="hint" style="margin-left:auto">v14</span>
   </footer>
 </div>
-<!-- 날짜 선택 다이얼로그 -->
-<div class="overlay" id="dateOverlay">
-  <div class="dialog">
-    <h2>Due date 설정</h2>
-    <p id="dateTaskName" style="margin-bottom:8px"></p>
-    <input type="date" id="datePicker" style="width:100%; border:1px solid #333d49; background:#141920; color:#e9edf2; border-radius:8px; padding:10px; font-size:15px; font-family:inherit; outline:none;">
-    <div class="opts" style="margin-top:14px">
-      <button class="opt primary" id="dateSave"><b>저장</b></button>
-      <button class="opt" id="dateClear"><b>날짜 지우기</b></button>
-      <button class="opt cancel" id="dateCancel">취소</button>
-    </div>
-  </div>
-</div>
-
 <!-- 새 주 시작 다이얼로그 -->
 <div class="overlay" id="newWeekOverlay">
   <div class="dialog">
@@ -444,17 +432,15 @@
     });
 
     var due = document.createElement('button');
-    due.className = 'due';
-    if (t.due) {
-      var p = t.due.split('-');
-      due.textContent = '~' + parseInt(p[1], 10) + '/' + parseInt(p[2], 10);
-      var today = new Date(); today.setHours(0, 0, 0, 0);
-      if (!t.done && new Date(t.due + 'T00:00:00') < today) due.classList.add('overdue');
-    } else {
-      due.textContent = '+날짜'; due.classList.add('empty');
-    }
-    due.title = 'due date 설정';
-    due.addEventListener('click', function () { pickDate(t); });
+    var slotCls = { am: 'am', pm: 'pm', eve: 'eve' };
+    var slotLbl = { am: '오전', pm: '오후', eve: '저녁' };
+    due.className = 'slot ' + (t.slot ? slotCls[t.slot] : 'empty');
+    due.textContent = t.slot ? slotLbl[t.slot] : '+시간';
+    due.title = '탭하여 전환: 오전 → 오후 → 저녁';
+    due.addEventListener('click', function () {
+      t.slot = (t.slot === 'am') ? 'pm' : (t.slot === 'pm') ? 'eve' : (t.slot === 'eve') ? null : 'am';
+      persistAndRender();
+    });
 
     var del = document.createElement('button');
     del.className = 'del'; del.textContent = '×'; del.title = '삭제';
@@ -480,32 +466,6 @@
     input.addEventListener('blur', commit);
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') input.blur(); });
   }
-
-  var datePicker = document.getElementById('datePicker');
-  var dateOverlay = document.getElementById('dateOverlay');
-  var dateTarget = null;
-  function pickDate(t) {
-    dateTarget = t;
-    datePicker.value = t.due || '';
-    document.getElementById('dateTaskName').textContent = '"' + t.text + '"';
-    dateOverlay.classList.add('show');
-  }
-  document.getElementById('dateSave').addEventListener('click', function () {
-    if (dateTarget) { dateTarget.due = datePicker.value || null; }
-    dateOverlay.classList.remove('show');
-    persistAndRender();
-  });
-  document.getElementById('dateClear').addEventListener('click', function () {
-    if (dateTarget) { dateTarget.due = null; }
-    dateOverlay.classList.remove('show');
-    persistAndRender();
-  });
-  document.getElementById('dateCancel').addEventListener('click', function () {
-    dateOverlay.classList.remove('show');
-  });
-  dateOverlay.addEventListener('click', function (e) {
-    if (e.target === dateOverlay) dateOverlay.classList.remove('show');
-  });
 
   /* ---- render ---- */
   function render() {
