@@ -18,6 +18,13 @@
   header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
   header h1 { font-size: 19px; font-weight: 700; color: #f2f5f9; }
   .week { color: #8b96a5; font-size: 13px; }
+  .motto { font-size: 19px; font-weight: 700; color: #f2f5f9; cursor: pointer; min-width: 0; }
+  .motto.empty { font-size: 13px; font-weight: 400; color: #4d5866; }
+  .motto input {
+    font-size: 19px; font-weight: 700; color: #f2f5f9; background: #141920;
+    border: 1px solid #38b6ff; border-radius: 8px; padding: 2px 10px; outline: none;
+    font-family: inherit; width: 320px; max-width: 60vw;
+  }
   .spacer { flex: 1; }
   .progress { font-size: 13px; color: #cfd6de; font-weight: 600; }
   .toolbar { display: flex; gap: 6px; align-items: center; margin: 8px 0 14px; flex-wrap: wrap; }
@@ -183,6 +190,7 @@
   <header>
     <h1>Checklist</h1>
     <span class="week" id="weekRange"></span>
+    <span class="motto" id="motto" title="클릭하여 이번 주 모토 입력"></span>
     <span class="spacer"></span>
     <span class="progress" id="progress"></span>
   </header>
@@ -221,7 +229,7 @@
     <input type="file" id="importFile" accept=".json" style="display:none">
     <button class="btn" id="syncBtn">실시간 동기화 설정</button>
     <span class="sync-status" id="syncStatus">동기화: 사용 안 함 (이 기기에만 저장)</span>
-    <span class="hint" style="margin-left:auto">v16</span>
+    <span class="hint" style="margin-left:auto">v17</span>
   </footer>
 </div>
 <!-- 새 주 시작 다이얼로그 -->
@@ -280,7 +288,8 @@
     catch (e) { mem = s; }
   }
 
-  var state = loadState() || { tasks: [], updatedAt: 0 };
+  var state = loadState() || { tasks: [], mottos: {}, updatedAt: 0 };
+  if (!state.mottos) state.mottos = {};
   // task: {id, text, kind:'normal'|'urgent'|'nonwork', due:'YYYY-MM-DD'|null, done:bool, loc:'backlog'|dayKey}
   if (!state.updatedAt) state.updatedAt = 0;
   // 구버전 데이터 마이그레이션 (priority → kind)
@@ -392,6 +401,37 @@
   }
   buildDays();
 
+  /* ---- 주간 모토 ---- */
+  var mottoEl = document.getElementById('motto');
+  function renderMotto() {
+    var v = state.mottos[viewWeekKey()] || '';
+    mottoEl.textContent = v || '+ 이번 주 모토';
+    mottoEl.classList.toggle('empty', !v);
+  }
+  mottoEl.addEventListener('click', function () {
+    if (mottoEl.querySelector('input')) return;
+    var key = viewWeekKey();
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.value = state.mottos[key] || '';
+    input.placeholder = '이번 주 모토 입력';
+    mottoEl.textContent = '';
+    mottoEl.classList.remove('empty');
+    mottoEl.appendChild(input);
+    input.focus();
+    function commit() {
+      var v = input.value.trim();
+      if (v) state.mottos[key] = v; else delete state.mottos[key];
+      state.updatedAt = Date.now();
+      saveState(state);
+      schedulePush();
+      renderMotto();
+    }
+    input.addEventListener('blur', commit);
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') input.blur(); });
+  });
+  renderMotto();
+
   /* ---- 이번 주 / 다음 주 탭 ---- */
   var weekThisBtn = document.getElementById('weekThisBtn');
   var weekNextBtn = document.getElementById('weekNextBtn');
@@ -501,6 +541,7 @@
       '대기 ' + state.tasks.filter(function (t) { return t.loc === 'backlog'; }).length + '건';
     document.getElementById('memoCnt').textContent =
       state.tasks.filter(function (t) { return t.loc === 'memo'; }).length + '건';
+    renderMotto();
   }
 
   function persistAndRender() {
@@ -837,6 +878,7 @@
         if (remote && Array.isArray(remote.tasks)) {
           if ((remote.updatedAt || 0) > (state.updatedAt || 0)) {
             state = remote;
+            if (!state.mottos) state.mottos = {};
             state.tasks.forEach(function (t) { if (!t.kind) t.kind = 'normal'; });
             saveState(state);
             render();
