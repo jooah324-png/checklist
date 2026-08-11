@@ -191,7 +191,11 @@
   #chList { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
   .ch-card { background: #1c2129; border: 1px solid #2b323d; border-radius: 10px; padding: 12px; }
   .ch-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-  .ch-name { flex: 1; font-size: 14px; font-weight: 700; color: #f2f5f9; word-break: break-all; }
+  .ch-name { flex: 1; font-size: 14px; font-weight: 700; color: #f2f5f9; word-break: break-all; cursor: pointer; }
+  .ch-name input {
+    width: 100%; font-size: 14px; font-weight: 700; color: #f2f5f9; background: #141920;
+    border: 1px solid #5b6b7d; border-radius: 6px; padding: 3px 8px; outline: none; font-family: inherit;
+  }
   .ch-stats { flex: none; font-size: 12px; color: #8b96a5; }
   .ch-stats .ok { color: #3ddc84; }
   .ch-stats .no { color: #ff5c78; }
@@ -271,7 +275,7 @@
     <input type="file" id="importFile" accept=".json" style="display:none">
     <button class="btn" id="syncBtn">Sync Settings</button>
     <span class="sync-status" id="syncStatus">Sync: off (this device only)</span>
-    <span class="hint" style="margin-left:auto">v21</span>
+    <span class="hint" style="margin-left:auto">v22</span>
   </footer>
 </div>
 <!-- 새 주 시작 다이얼로그 -->
@@ -1060,6 +1064,23 @@
       head.className = 'ch-head';
       var nameEl = document.createElement('span');
       nameEl.className = 'ch-name'; nameEl.textContent = c.name;
+      nameEl.title = 'Click to edit';
+      nameEl.addEventListener('click', function () {
+        if (nameEl.querySelector('input')) return;
+        var input = document.createElement('input');
+        input.type = 'text'; input.value = c.name;
+        nameEl.textContent = '';
+        nameEl.appendChild(input);
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+        function commit() {
+          var v = input.value.trim();
+          if (v) c.name = v;
+          persistChallenges();
+        }
+        input.addEventListener('blur', commit);
+        input.addEventListener('keydown', function (e) { if (e.key === 'Enter') input.blur(); });
+      });
       var stats = document.createElement('span');
       stats.className = 'ch-stats';
       stats.innerHTML = '<b class="ok">O ' + ok + '</b> · <b class="no">X ' + no + '</b>';
