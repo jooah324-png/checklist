@@ -12,17 +12,22 @@
     font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
     background: #12151a; color: #e9edf2; font-size: 14px;
   }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 16px; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 16px; }
 
   /* ---------- header ---------- */
   header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
   header h1 { font-size: 19px; font-weight: 700; color: #f2f5f9; }
-  .week { color: #8b96a5; font-size: 13px; }
+  .today-line { color: #8b96a5; font-size: 13px; }
+  .today-line.holiday { color: #ff6b81; font-weight: 600; }
+  .badge-holiday {
+    font-size: 10.5px; font-weight: 600; color: #ff6b81; background: rgba(255, 107, 129, .1);
+    border: 1px solid #5c3038; border-radius: 10px; padding: 1px 7px; margin-left: 4px;
+  }
   .motto { font-size: 19px; font-weight: 700; color: #f2f5f9; cursor: pointer; min-width: 0; }
   .motto.empty { font-size: 13px; font-weight: 400; color: #4d5866; }
   .motto input {
     font-size: 19px; font-weight: 700; color: #f2f5f9; background: #141920;
-    border: 1px solid #38b6ff; border-radius: 8px; padding: 2px 10px; outline: none;
+    border: 1px solid #5b6b7d; border-radius: 8px; padding: 2px 10px; outline: none;
     font-family: inherit; width: 320px; max-width: 60vw;
   }
   .spacer { flex: 1; }
@@ -37,67 +42,50 @@
   .btn.tab-active { border-color: #5b6b7d; background: #5b6b7d; color: #fff; font-weight: 700; }
   .hint { font-size: 12px; color: #6d7885; }
 
-  /* ---------- layout ---------- */
-  .layout { display: grid; grid-template-columns: 1fr 300px; grid-template-rows: auto 1fr; gap: 16px; align-items: start; }
-  .days { grid-column: 1; grid-row: 1 / span 2; }
-  .backlog-panel { grid-column: 2; }
-  @media (max-width: 800px) {
-    .layout { grid-template-columns: 1fr; }
-    .days { grid-column: auto; grid-row: auto; }
-    .backlog-panel { grid-column: auto; order: -1; position: static; }
-    .memo-panel { order: 1; }   /* 모바일에서는 요일 아래에 배치 */
-  }
+  /* ---------- layout: 4 columns ---------- */
+  .layout { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: start; }
+  @media (max-width: 1100px) { .layout { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 680px)  { .layout { grid-template-columns: 1fr; } }
 
-  /* ---------- day sections ---------- */
-  .days { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
-  .day-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-  @media (max-width: 800px) { .days { grid-template-columns: 1fr; } }
-  .day { background: #1c2129; border: 1px solid #2b323d; border-radius: 10px; overflow: hidden; }
-  .day-head {
-    padding: 8px 12px; font-weight: 700; font-size: 13px; background: #242b35; color: #dbe2ea;
-    display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; -webkit-user-select: none;
+  .col { background: #1c2129; border: 1px solid #2b323d; border-radius: 10px; overflow: hidden; min-width: 0; }
+  .col-head {
+    padding: 10px 12px; font-weight: 700; font-size: 13px; background: #242b35; color: #dbe2ea;
+    display: flex; align-items: center; gap: 6px;
   }
-  .day-head .chev { font-size: 10px; color: #6d7885; width: 12px; flex: none; }
-  .day.collapsed .task-list { display: none; }
-  .day.holiday .day-head { background: #2c1b22; color: #ff6b81; }
-  .day-head .date { font-size: 11.5px; font-weight: 600; color: #6d7885; }
-  .day.holiday .day-head .date { color: #c96b7a; }
-  .day-head .badge-holiday {
-    font-size: 10.5px; font-weight: 600; color: #ff6b81; background: rgba(255, 107, 129, .1);
-    border: 1px solid #5c3038; border-radius: 10px; padding: 1px 7px;
-  }
-  .day-head .cnt { margin-left: auto; font-size: 11.5px; color: #6d7885; font-weight: 600; }
-  .task-list { min-height: 44px; padding: 6px; display: flex; flex-direction: column; gap: 5px; }
-  .task-list.drag-over { background: #1e2833; outline: 2px dashed #38b6ff; outline-offset: -3px; border-radius: 8px; }
+  .col-head .cnt { margin-left: auto; font-size: 11.5px; font-weight: 600; color: #8b96a5; }
+  .col.c-today .col-head { background: #39434f; color: #ffffff; }
+  .col.c-today .col-head .cnt { color: #c3ccd6; }
+  .col.c-later .col-head { background: #1f252d; color: #9aa7b5; }
+  .col.c-memo  .col-head { background: #241d0d; color: #ffc94d; }
+  .col.c-memo  .col-head .cnt { color: #a8905c; }
 
-  /* ---------- backlog ---------- */
-  .backlog-panel {
-    background: #1c2129; border: 1px solid #2b323d; border-radius: 10px; overflow: hidden;
-  }
-  .backlog-head { padding: 10px 12px; background: #0d1117; color: #f2f5f9; font-weight: 700; font-size: 13px;
-    display: flex; align-items: center; }
-  .backlog-head .cnt { margin-left: auto; font-size: 11.5px; font-weight: 600; color: #8b96a5; }
-  .backlog-add { display: flex; gap: 6px; padding: 10px 10px 4px; }
-  .backlog-add input {
+  .col-add { display: flex; gap: 6px; padding: 10px 10px 4px; }
+  .col-add input {
     flex: 1; border: 1px solid #333d49; background: #141920; color: #e9edf2; border-radius: 8px;
     padding: 8px 10px; font-size: 13px; font-family: inherit; outline: none; min-width: 0;
   }
-  .backlog-add input::placeholder { color: #55606d; }
-  .backlog-add input:focus { border-color: #38b6ff; }
-  .backlog-add button {
-    border: none; background: #5b6b7d; color: #fff; border-radius: 8px; padding: 0 14px;
+  .col-add input::placeholder { color: #55606d; }
+  .col-add input:focus { border-color: #5b6b7d; }
+  .col-add button {
+    border: none; background: #5b6b7d; color: #fff; border-radius: 8px; padding: 0 13px;
     font-size: 13px; cursor: pointer; font-family: inherit;
   }
-  .backlog-panel .task-list { padding: 8px 10px 10px; }
+  .col.c-memo .col-add button { background: #b07c14; }
+  .col.c-memo .col-add input:focus { border-color: #ffb224; }
+
+  .task-list { min-height: 48px; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 5px; }
+  .task-list.drag-over { background: #1e2833; outline: 2px dashed #9aa7b5; outline-offset: -3px; border-radius: 8px; }
 
   /* ---------- task card ---------- */
   .task {
     background: #232a34; border: 1px solid #313a46; border-radius: 8px; padding: 7px 8px;
-    display: flex; align-items: center; gap: 7px; cursor: grab;
+    display: flex; flex-direction: column; gap: 5px; cursor: grab;
     box-shadow: 0 1px 2px rgba(0,0,0,.25);
-    touch-action: pan-y;           /* 기본은 스크롤 허용, 길게 누르면 드래그 */
+    touch-action: pan-y;
     user-select: none; -webkit-user-select: none;
   }
+  .task .row1 { display: flex; align-items: center; gap: 7px; }
+  .task .row2 { display: flex; align-items: center; gap: 5px; padding-left: 23px; }
   .task.dragging { opacity: .35; }
   .task.drag-ghost {
     position: fixed; z-index: 999; pointer-events: none; opacity: .95;
@@ -108,7 +96,7 @@
   .task.nonwork { border-left: 3px solid #38b6ff; }
   .task.done { background: #1b2028; }
   .task.done .txt { color: #5f6a77; text-decoration: line-through; }
-  .task .chk { width: 16px; height: 16px; accent-color: #38b6ff; flex: none; cursor: pointer; }
+  .task .chk { width: 16px; height: 16px; accent-color: #9aa7b5; flex: none; cursor: pointer; }
   .task .txt { flex: 1; font-size: 13px; line-height: 1.35; word-break: break-all; color: #e9edf2; }
   .task .txt input {
     width: 100%; border: 1px solid #4a5665; background: #141920; color: #e9edf2;
@@ -125,7 +113,7 @@
     flex: none; font-size: 10.5px; font-weight: 700; border-radius: 10px; padding: 2px 8px;
     cursor: pointer; border: none; font-family: inherit;
   }
-  .slot.empty { background: none; color: #4d5866; font-weight: 400; font-size: 11px; }
+  .slot.empty { background: none; color: #4d5866; font-weight: 400; font-size: 11px; padding: 2px 4px; }
   .slot.am  { background: rgba(255, 77, 109, .16); color: #ff5c78; }
   .slot.pm  { background: rgba(255, 178, 36, .16); color: #ffc94d; }
   .slot.eve { background: rgba(56, 182, 255, .16); color: #4dc3ff; }
@@ -134,22 +122,16 @@
     cursor: pointer; padding: 0 2px; line-height: 1; font-family: inherit;
   }
   .del:active { color: #ff5c78; }
-  /* backlog·memo 카드: 업무 내용만 표시 */
-  .backlog-panel .task .chk, .backlog-panel .task .chip, .backlog-panel .task .slot { display: none; }
 
-  /* 기억해둘 일: 앰버 포인트 */
-  .memo-head { background: #241d0d; color: #ffc94d; }
-  .memo-head .cnt { color: #a8905c; }
-  .memo-panel .task { border-left: 3px solid #ffb224; }
-  .memo-panel .backlog-add button { background: #b07c14; }
-  .memo-panel .backlog-add input:focus { border-color: #ffb224; }
+  /* Reminder 카드: 내용만 */
+  .col.c-memo .task { border-left: 3px solid #ffb224; }
+  .col.c-memo .task .chk, .col.c-memo .task .row2 { display: none; }
 
   .placeholder {
     border: 2px dashed #4a5665; border-radius: 8px; background: #1e2833; height: 34px; flex: none;
   }
-  .empty-note { font-size: 12px; color: #4d5866; text-align: center; padding: 6px 0; pointer-events: none; }
+  .empty-note { font-size: 12px; color: #4d5866; text-align: center; padding: 8px 0; pointer-events: none; }
   footer { margin-top: 18px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  input[type="date"].date-hidden { position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0; }
 
   /* ---------- overlay dialog ---------- */
   .overlay {
@@ -174,12 +156,12 @@
   .dialog .opt.primary small { color: #cdd6e0; }
   .dialog .opt.cancel { border: none; background: none; color: #6d7885; text-align: center; }
   .dialog label { display: block; font-size: 12px; font-weight: 600; color: #cdd6e0; margin: 10px 0 4px; }
-  .dialog input[type="text"], .dialog input[type="url"], .dialog input[type="password"] {
+  .dialog input[type="text"], .dialog input[type="url"] {
     width: 100%; border: 1px solid #333d49; background: #141920; color: #e9edf2;
     border-radius: 8px; padding: 8px 10px; font-size: 13px; font-family: inherit; outline: none;
   }
   .dialog input::placeholder { color: #55606d; }
-  .dialog input:focus { border-color: #38b6ff; }
+  .dialog input:focus { border-color: #5b6b7d; }
   .sync-status { font-size: 12px; color: #6d7885; }
   .sync-status.on { color: #3ddc84; font-weight: 600; }
   .sync-status.err { color: #ff5c78; font-weight: 600; }
@@ -220,40 +202,19 @@
 <div class="wrap">
   <header>
     <h1>Checklist</h1>
-    <span class="week" id="weekRange"></span>
+    <span class="today-line" id="todayLine"></span>
     <span class="motto" id="motto" title="Click to edit the weekly motto"></span>
     <span class="spacer"></span>
     <span class="progress" id="progress"></span>
   </header>
   <div class="toolbar">
-    <button class="btn tab tab-active" id="weekThisBtn">This Week</button>
-    <button class="btn tab" id="weekNextBtn">Next Week</button>
-    <button class="btn" id="newWeekBtn">Wrap Up Week</button>
+    <button class="btn tab tab-active" id="tasksBtn">Tasks</button>
     <button class="btn tab" id="challengeBtn">Challenge</button>
-    <span class="hint">When the week turns over, completed tasks are cleared and unfinished ones return to the Task List</span>
+    <button class="btn" id="clearDoneBtn">Clear Done</button>
+    <span class="hint">Drag a task between Today · This Week · Later. Completed tasks are cleared automatically when the date changes.</span>
   </div>
 
-  <div class="layout">
-    <div class="days" id="days"></div>
-
-    <aside class="backlog-panel">
-      <div class="backlog-head">Task List <span class="cnt" id="backlogCnt"></span></div>
-      <div class="backlog-add">
-        <input type="text" id="newTask" placeholder="Type a task and press Enter" autocomplete="off">
-        <button id="addBtn">Add</button>
-      </div>
-      <div class="task-list" data-loc="backlog" id="list-backlog"></div>
-    </aside>
-
-    <aside class="backlog-panel memo-panel">
-      <div class="backlog-head memo-head">Reminder <span class="cnt" id="memoCnt"></span></div>
-      <div class="backlog-add">
-        <input type="text" id="newMemo" placeholder="Simple task with no deadline" autocomplete="off">
-        <button id="addMemoBtn">Add</button>
-      </div>
-      <div class="task-list" data-loc="memo" id="list-memo"></div>
-    </aside>
-  </div>
+  <div class="layout" id="layout"></div>
 
   <!-- Monthly Challenge view -->
   <div id="challengeView" style="display:none">
@@ -262,7 +223,7 @@
       <span id="chMonth"></span>
       <button class="btn" id="chNext">▶</button>
     </div>
-    <div class="backlog-add ch-add">
+    <div class="col-add ch-add">
       <input type="text" id="newChallenge" placeholder="Add a monthly challenge (e.g., No late-night snacks)" autocomplete="off">
       <button id="addChallengeBtn">Add</button>
     </div>
@@ -275,21 +236,8 @@
     <input type="file" id="importFile" accept=".json" style="display:none">
     <button class="btn" id="syncBtn">Sync Settings</button>
     <span class="sync-status" id="syncStatus">Sync: off (this device only)</span>
-    <span class="hint" style="margin-left:auto">v22</span>
+    <span class="hint" style="margin-left:auto">v23</span>
   </footer>
-</div>
-<!-- 새 주 시작 다이얼로그 -->
-<div class="overlay" id="newWeekOverlay">
-  <div class="dialog">
-    <h2>Wrap Up Week</h2>
-    <p>Completed tasks will be deleted. What should happen to the remaining tasks?</p>
-    <div class="opts">
-      <button class="opt primary" id="nwNext"><b>Push to Next Week</b><small>Move unfinished tasks to the same day next week and close this week</small></button>
-      <button class="opt" id="nwCarry"><b>Move to Task List</b><small>Send unfinished tasks back to the Task List to re-plan</small></button>
-      <button class="opt" id="nwKeep"><b>Keep in Place</b><small>Leave unfinished tasks where they are; clear only completed ones</small></button>
-      <button class="opt cancel" id="nwCancel">Cancel</button>
-    </div>
-  </div>
 </div>
 
 <!-- 동기화 설정 다이얼로그 -->
@@ -312,16 +260,23 @@
 <script>
 (function () {
   'use strict';
-  var DAYS = [
-    { key: 'mon', name: 'Monday', holiday: false },
-    { key: 'tue', name: 'Tuesday', holiday: false },
-    { key: 'wed', name: 'Wednesday', holiday: false },
-    { key: 'thu', name: 'Thursday', holiday: false },
-    { key: 'fri', name: 'Friday', holiday: false },
-    { key: 'sat', name: 'Saturday', holiday: true },
-    { key: 'sun', name: 'Sunday', holiday: true }
+
+  /* =====================================================
+     버킷 정의 — 요일 대신 Today / This Week / Later + Reminder
+  ===================================================== */
+  var BUCKETS = [
+    { key: 'today', cls: 'c-today', name: 'Today',     ph: 'Add a task for today',        empty: 'Nothing for today' },
+    { key: 'week',  cls: 'c-week',  name: 'This Week', ph: 'Add a task for this week',    empty: 'Nothing planned yet' },
+    { key: 'later', cls: 'c-later', name: 'Later',     ph: 'Add something for later',     empty: 'Nothing here yet' },
+    { key: 'memo',  cls: 'c-memo',  name: 'Reminder',  ph: 'Simple task with no deadline', empty: 'Things you must not forget' }
   ];
+  var TASK_BUCKETS = ['today', 'week', 'later'];
+  var LOC_SET = { today: 1, week: 1, later: 1, memo: 1 };
+  var DAY_INDEX = { mon: 0, tue: 1, wed: 2, thu: 3, fri: 4, sat: 5, sun: 6 };
+
   var STORE_KEY = 'weekly-checklist-v1';
+  var SYNC_KEY  = 'weekly-checklist-sync';
+  var LASTOPEN_KEY = 'weekly-checklist-lastopen';   // 기기별(동기화 안 함)
 
   /* ---- storage (localStorage 불가 환경에서는 메모리로 대체) ---- */
   var mem = null;
@@ -333,19 +288,18 @@
     try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); }
     catch (e) { mem = s; }
   }
+  function localGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function localSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
   var state = loadState() || { tasks: [], mottos: {}, challenges: {}, updatedAt: 0 };
+  if (!Array.isArray(state.tasks)) state.tasks = [];
   if (!state.mottos) state.mottos = {};
   if (!state.challenges) state.challenges = {};
-  // task: {id, text, kind:'normal'|'urgent'|'nonwork', due:'YYYY-MM-DD'|null, done:bool, loc:'backlog'|dayKey}
   if (!state.updatedAt) state.updatedAt = 0;
-  // 구버전 데이터 마이그레이션 (priority → kind)
-  state.tasks.forEach(function (t) {
-    if (!t.kind) { t.kind = (t.priority === 'urgent') ? 'urgent' : 'normal'; delete t.priority; }
-  });
+  // task: {id, text, kind:'normal'|'urgent'|'nonwork', slot:'am'|'pm'|'eve'|null, done:bool, loc:'today'|'week'|'later'|'memo'}
 
   var KIND_LABEL = { normal: 'Normal', urgent: 'Urgent', nonwork: 'Personal' };
-  var KIND_NEXT = { normal: 'urgent', urgent: 'nonwork', nonwork: 'normal' };
+  var KIND_NEXT  = { normal: 'urgent', urgent: 'nonwork', nonwork: 'normal' };
 
   /* ---- 대한민국 공휴일 (2026 확정 / 2027 예정) ---- */
   var HOLIDAYS = {
@@ -363,39 +317,50 @@
     '2027-10-03': 'Foundation Day', '2027-10-04': 'Substitute Holiday', '2027-10-09': 'Hangeul Day', '2027-10-11': 'Substitute Holiday',
     '2027-12-25': 'Christmas', '2027-12-27': 'Substitute Holiday'
   };
+  var DOW_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
   function ymd(d) {
     function z(n) { return (n < 10 ? '0' : '') + n; }
     return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate());
   }
-
   function uid() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
-  /* ---- 주 계산 ---- */
-  function fmt(d) { return (d.getMonth() + 1) + '/' + d.getDate(); }
   var now = new Date();
+  var todayStr = ymd(now);
+  var todayIdx = (now.getDay() + 6) % 7;                 // Mon = 0
   var weekStart = new Date(now);
-  weekStart.setDate(now.getDate() - (now.getDay() + 6) % 7); // 이번 주 월요일
-  var curWeekKey = ymd(weekStart);
-  var viewOffset = 0; // 0 = 이번 주, 1 = 다음 주
-  function viewWeekDate() {
-    var d = new Date(weekStart); d.setDate(weekStart.getDate() + viewOffset * 7); return d;
-  }
-  function viewWeekKey() { return ymd(viewWeekDate()); }
+  weekStart.setDate(now.getDate() - todayIdx);
+  var weekKey = ymd(weekStart);
 
-  /* ---- 주 데이터 마이그레이션 + 지난 주 자동 정리 ----
-     - week가 없는 요일 업무 → 이번 주로 간주
-     - 지난 주 업무: 완료 → 삭제, 미완료 → 전체 과업 리스트로 이월 */
-  (function () {
-    var changed = false;
+  /* =====================================================
+     구버전(요일 기반) 데이터 마이그레이션
+       - backlog            → later
+       - 지난 주 요일 업무   → 완료는 삭제, 미완료는 later
+       - 이번 주 오늘 요일   → today
+       - 그 외 요일          → week
+  ===================================================== */
+  (function migrate() {
+    var changed = false, kept = [];
     state.tasks.forEach(function (t) {
-      if (t.loc !== 'backlog' && t.loc !== 'memo' && !t.week) { t.week = curWeekKey; changed = true; }
-    });
-    var kept = [];
-    state.tasks.forEach(function (t) {
-      if (t.loc !== 'backlog' && t.loc !== 'memo' && t.week < curWeekKey) {
+      if (!t.kind) { t.kind = (t.priority === 'urgent') ? 'urgent' : 'normal'; delete t.priority; changed = true; }
+      if (t.due !== undefined) { delete t.due; changed = true; }
+      if (!LOC_SET[t.loc]) {
         changed = true;
-        if (t.done) return;                 // 지난 주 완료 업무는 정리
-        t.loc = 'backlog'; t.week = null;   // 미완료는 이월
+        if (t.loc === 'backlog') {
+          t.loc = 'later';
+        } else if (t.loc in DAY_INDEX) {
+          if (t.week && t.week < weekKey) {
+            if (t.done) return;              // 지난 주 완료 업무는 정리
+            t.loc = 'later';
+          } else if (DAY_INDEX[t.loc] === todayIdx && (!t.week || t.week === weekKey)) {
+            t.loc = 'today';
+          } else {
+            t.loc = 'week';
+          }
+        } else {
+          t.loc = 'later';
+        }
+        delete t.week;
       }
       kept.push(t);
     });
@@ -403,102 +368,96 @@
     if (changed) { state.updatedAt = Date.now(); saveState(state); }
   })();
 
-  /* ---- day sections (주말 + 대한민국 공휴일 표시) ----
-     왼쪽 열: 월·화·수 / 오른쪽 열: 목·금·토·일 */
-  var daysEl = document.getElementById('days');
-  var collapsedMap = {};   // '주키:요일키' → true/false (사용자 조작 기억)
-  function setCollapsed(sec, key, val) {
-    collapsedMap[key] = val;
-    sec.classList.toggle('collapsed', val);
-    sec.querySelector('.chev').textContent = val ? '▸' : '▾';
-  }
-  function buildDays() {
-    daysEl.innerHTML = '';
-    var colL = document.createElement('div'); colL.className = 'day-col';
-    var colR = document.createElement('div'); colR.className = 'day-col';
-    daysEl.appendChild(colL); daysEl.appendChild(colR);
-    var base = viewWeekDate();
-    var today = new Date(); today.setHours(0, 0, 0, 0);
-    DAYS.forEach(function (d, idx) {
-      var date = new Date(base); date.setDate(base.getDate() + idx);
-      var holidayName = HOLIDAYS[ymd(date)] || null;
-      var isRed = d.holiday || !!holidayName;
-      var badge = holidayName ? holidayName : (d.holiday ? 'Holiday' : null);
-      var sec = document.createElement('section');
-      sec.className = 'day' + (isRed ? ' holiday' : '');
-      sec.innerHTML =
-        '<div class="day-head"><span class="chev">▾</span>' + d.name +
-        ' <span class="date">' + fmt(date) + '</span>' +
-        (badge ? ' <span class="badge-holiday">' + badge + '</span>' : '') +
-        ' <span class="cnt" id="cnt-' + d.key + '"></span></div>' +
-        '<div class="task-list" data-loc="' + d.key + '" id="list-' + d.key + '"></div>';
-      (idx < 3 ? colL : colR).appendChild(sec);
-      // 접기: 사용자가 조작한 적 있으면 그 상태, 없으면 "지난 요일"은 자동 접힘
-      var ckey = ymd(base) + ':' + d.key;
-      sec.dataset.ckey = ckey;
-      var collapsed = (ckey in collapsedMap) ? collapsedMap[ckey] : (date < today);
-      setCollapsed(sec, ckey, collapsed);
-      sec.querySelector('.day-head').addEventListener('click', function () {
-        setCollapsed(sec, ckey, !sec.classList.contains('collapsed'));
-      });
-    });
-    var end = new Date(base); end.setDate(base.getDate() + 6);
-    document.getElementById('weekRange').textContent =
-      fmt(base) + ' ~ ' + fmt(end) + (viewOffset === 1 ? ' (Next Week)' : '');
-  }
-  buildDays();
+  /* ---- 날짜가 바뀌면 완료 업무 자동 정리 (미완료는 그대로) ---- */
+  (function dailyCleanup() {
+    var last = localGet(LASTOPEN_KEY);
+    if (last && last !== todayStr) {
+      var before = state.tasks.length;
+      state.tasks = state.tasks.filter(function (t) { return t.loc === 'memo' || !t.done; });
+      if (state.tasks.length !== before) { state.updatedAt = Date.now(); saveState(state); }
+    }
+    localSet(LASTOPEN_KEY, todayStr);
+  })();
+
+  /* ---- 상단 오늘 날짜 + 공휴일 ---- */
+  (function renderTodayLine() {
+    var el = document.getElementById('todayLine');
+    var name = HOLIDAYS[todayStr] || null;
+    var isRed = !!name || todayIdx >= 5;
+    el.textContent = (now.getMonth() + 1) + '/' + now.getDate() + ' (' + DOW_SHORT[todayIdx] + ')';
+    el.classList.toggle('holiday', isRed);
+    if (name) {
+      var b = document.createElement('span');
+      b.className = 'badge-holiday';
+      b.textContent = name;
+      el.appendChild(b);
+    }
+  })();
 
   /* ---- weekly motto (직접 수정하기 전까지 이전 주 모토가 이어짐) ---- */
   var mottoEl = document.getElementById('motto');
-  function effectiveMotto(key) {
-    if (key in state.mottos) return state.mottos[key];
+  function effectiveMotto() {
+    if (weekKey in state.mottos) return state.mottos[weekKey];
     var best = null;
     Object.keys(state.mottos).forEach(function (k) {
-      if (k < key && (best === null || k > best)) best = k;
+      if (k < weekKey && (best === null || k > best)) best = k;
     });
     return best !== null ? state.mottos[best] : '';
   }
   function renderMotto() {
-    var v = effectiveMotto(viewWeekKey());
+    if (mottoEl.querySelector('input')) return;
+    var v = effectiveMotto();
     mottoEl.textContent = v || '+ Weekly motto';
     mottoEl.classList.toggle('empty', !v);
   }
   mottoEl.addEventListener('click', function () {
     if (mottoEl.querySelector('input')) return;
-    var key = viewWeekKey();
     var input = document.createElement('input');
     input.type = 'text';
-    input.value = effectiveMotto(key);
+    input.value = effectiveMotto();
     input.placeholder = 'Type your weekly motto';
     mottoEl.textContent = '';
     mottoEl.classList.remove('empty');
     mottoEl.appendChild(input);
     input.focus();
     function commit() {
-      state.mottos[key] = input.value.trim();   // 빈 값 저장 = 이 주부터 모토 비우기
+      state.mottos[weekKey] = input.value.trim();   // 빈 값 저장 = 이번 주부터 비우기
       state.updatedAt = Date.now();
       saveState(state);
       schedulePush();
+      mottoEl.textContent = '';
       renderMotto();
     }
     input.addEventListener('blur', commit);
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') input.blur(); });
   });
-  renderMotto();
 
-  /* ---- 이번 주 / 다음 주 탭 ---- */
-  var weekThisBtn = document.getElementById('weekThisBtn');
-  var weekNextBtn = document.getElementById('weekNextBtn');
-  function setWeekView(offset) {
-    viewOffset = offset;
-    showWeekly();
-    weekThisBtn.classList.toggle('tab-active', offset === 0);
-    weekNextBtn.classList.toggle('tab-active', offset === 1);
-    buildDays();
-    render();
-  }
-  weekThisBtn.addEventListener('click', function () { setWeekView(0); });
-  weekNextBtn.addEventListener('click', function () { setWeekView(1); });
+  /* ---- 컬럼 만들기 ---- */
+  var layoutEl = document.getElementById('layout');
+  BUCKETS.forEach(function (b) {
+    var col = document.createElement('section');
+    col.className = 'col ' + b.cls;
+    col.innerHTML =
+      '<div class="col-head">' + b.name + ' <span class="cnt" id="cnt-' + b.key + '"></span></div>' +
+      '<div class="col-add">' +
+        '<input type="text" id="in-' + b.key + '" placeholder="' + b.ph + '" autocomplete="off">' +
+        '<button id="add-' + b.key + '">Add</button>' +
+      '</div>' +
+      '<div class="task-list" data-loc="' + b.key + '" id="list-' + b.key + '"></div>';
+    layoutEl.appendChild(col);
+
+    var inputEl = col.querySelector('#in-' + b.key);
+    function addHere() {
+      var v = inputEl.value.trim();
+      if (!v) return;
+      state.tasks.push({ id: uid(), text: v, kind: 'normal', slot: null, done: false, loc: b.key });
+      inputEl.value = '';
+      persistAndRender();
+      inputEl.focus();
+    }
+    col.querySelector('#add-' + b.key).addEventListener('click', addHere);
+    inputEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') addHere(); });
+  });
 
   /* ---- task card ---- */
   function taskCard(t) {
@@ -507,8 +466,12 @@
     el.dataset.id = t.id;
 
     var chk = document.createElement('input');
-    chk.type = 'checkbox'; chk.className = 'chk'; chk.checked = t.done;
-    chk.addEventListener('change', function () { t.done = chk.checked; persistAndRender(); });
+    chk.type = 'checkbox'; chk.className = 'chk'; chk.checked = !!t.done;
+    chk.addEventListener('change', function () {
+      t.done = chk.checked;
+      if (t.done) moveToBucketEnd(t);     // 완료하면 그 칸 맨 아래로
+      persistAndRender();
+    });
 
     var txt = document.createElement('div');
     txt.className = 'txt'; txt.textContent = t.text;
@@ -518,21 +481,20 @@
     });
 
     var chip = document.createElement('button');
-    chip.className = 'chip ' + t.kind;
-    chip.textContent = KIND_LABEL[t.kind];
+    chip.className = 'chip ' + (t.kind || 'normal');
+    chip.textContent = KIND_LABEL[t.kind || 'normal'];
     chip.title = 'Tap to cycle: Normal → Urgent → Personal';
     chip.addEventListener('click', function () {
-      t.kind = KIND_NEXT[t.kind];
+      t.kind = KIND_NEXT[t.kind || 'normal'];
       persistAndRender();
     });
 
-    var due = document.createElement('button');
-    var slotCls = { am: 'am', pm: 'pm', eve: 'eve' };
     var slotLbl = { am: 'AM', pm: 'PM', eve: 'Eve' };
-    due.className = 'slot ' + (t.slot ? slotCls[t.slot] : 'empty');
-    due.textContent = t.slot ? slotLbl[t.slot] : '+Time';
-    due.title = 'Tap to cycle: AM → PM → Eve';
-    due.addEventListener('click', function () {
+    var slot = document.createElement('button');
+    slot.className = 'slot ' + (t.slot ? t.slot : 'empty');
+    slot.textContent = t.slot ? slotLbl[t.slot] : '+Time';
+    slot.title = 'Tap to cycle: AM → PM → Eve';
+    slot.addEventListener('click', function () {
       t.slot = (t.slot === 'am') ? 'pm' : (t.slot === 'pm') ? 'eve' : (t.slot === 'eve') ? null : 'am';
       persistAndRender();
     });
@@ -544,8 +506,23 @@
       persistAndRender();
     });
 
-    el.appendChild(chk); el.appendChild(txt); el.appendChild(chip); el.appendChild(due); el.appendChild(del);
+    var row1 = document.createElement('div');
+    row1.className = 'row1';
+    row1.appendChild(chk); row1.appendChild(txt); row1.appendChild(del);
+
+    var row2 = document.createElement('div');
+    row2.className = 'row2';
+    row2.appendChild(chip); row2.appendChild(slot);
+
+    el.appendChild(row1); el.appendChild(row2);
     return el;
+  }
+
+  function moveToBucketEnd(t) {
+    state.tasks = state.tasks.filter(function (x) { return x.id !== t.id; });
+    var lastIdx = -1;
+    for (var i = 0; i < state.tasks.length; i++) if (state.tasks[i].loc === t.loc) lastIdx = i;
+    state.tasks.splice(lastIdx + 1, 0, t);
   }
 
   function startEdit(t, txtEl) {
@@ -564,38 +541,28 @@
 
   /* ---- render ---- */
   function render() {
-    var locs = ['backlog', 'memo'].concat(DAYS.map(function (d) { return d.key; }));
-    var vk = viewWeekKey();
-    locs.forEach(function (loc) {
-      var list = document.getElementById('list-' + loc);
+    BUCKETS.forEach(function (b) {
+      var list = document.getElementById('list-' + b.key);
       list.innerHTML = '';
-      var isDay = (loc !== 'backlog' && loc !== 'memo');
-      var items = state.tasks.filter(function (t) {
-        return t.loc === loc && (!isDay || t.week === vk);
-      });
+      var items = state.tasks.filter(function (t) { return t.loc === b.key; });
       items.forEach(function (t) { list.appendChild(taskCard(t)); });
       if (!items.length) {
         var note = document.createElement('div');
         note.className = 'empty-note';
-        note.textContent = (loc === 'backlog') ? 'Add tasks here'
-                         : (loc === 'memo') ? 'Things you must not forget'
-                         : 'Drag tasks here';
+        note.textContent = b.empty;
         list.appendChild(note);
       }
-      if (loc !== 'backlog' && loc !== 'memo') {
-        var doneItems = items.filter(function (t) { return t.done; }).length;
-        document.getElementById('cnt-' + loc).textContent = items.length ? (doneItems + '/' + items.length) : '';
+      var cntEl = document.getElementById('cnt-' + b.key);
+      if (b.key === 'memo') {
+        cntEl.textContent = items.length ? items.length + ' items' : '';
+      } else {
+        var d = items.filter(function (t) { return t.done; }).length;
+        cntEl.textContent = items.length ? (d + '/' + items.length) : '';
       }
     });
-    var assigned = state.tasks.filter(function (t) {
-      return t.loc !== 'backlog' && t.loc !== 'memo' && t.week === vk;
-    });
-    var done = assigned.filter(function (t) { return t.done; }).length;
-    document.getElementById('progress').textContent = 'Done ' + done + ' / Total ' + assigned.length;
-    document.getElementById('backlogCnt').textContent =
-      state.tasks.filter(function (t) { return t.loc === 'backlog'; }).length + ' waiting';
-    document.getElementById('memoCnt').textContent =
-      state.tasks.filter(function (t) { return t.loc === 'memo'; }).length + ' items';
+    var active = state.tasks.filter(function (t) { return t.loc === 'today' || t.loc === 'week'; });
+    var done = active.filter(function (t) { return t.done; }).length;
+    document.getElementById('progress').textContent = 'Done ' + done + ' / Total ' + active.length;
     renderMotto();
     if (challengeView && challengeView.style.display !== 'none') renderChallenges();
   }
@@ -609,21 +576,17 @@
 
   /* =====================================================
      드래그 앤 드롭 (Pointer Events — 마우스 + 터치 지원)
-     - 마우스: 누르고 6px 이상 움직이면 드래그 시작
-     - 터치: 220ms 길게 누르면 드래그 시작 (짧게 밀면 스크롤)
   ===================================================== */
-  var drag = null;          // {task, card, ghost, placeholder, offsetX, offsetY, lastX, lastY}
-  var pending = null;       // {card, id, startX, startY, timer, isTouch}
-  var justDragged = false;  // 드래그 직후 click(편집) 무시용
+  var drag = null, pending = null, justDragged = false;
   var HOLD_MS = 220, MOVE_THRESHOLD = 6, TOUCH_CANCEL_MOVE = 10;
 
   document.addEventListener('pointerdown', function (e) {
     var card = e.target.closest('.task');
     if (!card) return;
-    if (e.target.closest('input, button')) return;   // 체크박스/버튼은 드래그 시작 제외
-    if (card.querySelector('.txt input')) return;    // 편집 중이면 제외
+    if (e.target.closest('input, button')) return;
+    if (card.querySelector('.txt input')) return;
     var isTouch = (e.pointerType === 'touch');
-    pending = { card: card, id: card.dataset.id, startX: e.clientX, startY: e.clientY, isTouch: isTouch, timer: null };
+    pending = { card: card, startX: e.clientX, startY: e.clientY, isTouch: isTouch, timer: null };
     if (isTouch) {
       pending.timer = setTimeout(function () {
         if (pending) startDrag(pending.card, pending.startX, pending.startY);
@@ -636,29 +599,20 @@
     if (!pending) return;
     var dx = Math.abs(e.clientX - pending.startX), dy = Math.abs(e.clientY - pending.startY);
     if (pending.isTouch) {
-      // 홀드 전에 크게 움직이면 스크롤 의도로 보고 취소
       if (dx > TOUCH_CANCEL_MOVE || dy > TOUCH_CANCEL_MOVE) cancelPending();
-    } else {
-      if (dx > MOVE_THRESHOLD || dy > MOVE_THRESHOLD) {
-        var c = pending.card, x = e.clientX, y = e.clientY;
-        cancelPending();
-        startDrag(c, x, y);
-        moveDrag(x, y);
-      }
+    } else if (dx > MOVE_THRESHOLD || dy > MOVE_THRESHOLD) {
+      var c = pending.card, x = e.clientX, y = e.clientY;
+      cancelPending();
+      startDrag(c, x, y);
+      moveDrag(x, y);
     }
   });
 
   document.addEventListener('pointerup', endPointer);
   document.addEventListener('pointercancel', endPointer);
-  function endPointer() {
-    cancelPending();
-    if (drag) finishDrag();
-  }
+  function endPointer() { cancelPending(); if (drag) finishDrag(); }
 
-  // 드래그 중 터치 스크롤 차단
-  document.addEventListener('touchmove', function (e) {
-    if (drag) e.preventDefault();
-  }, { passive: false });
+  document.addEventListener('touchmove', function (e) { if (drag) e.preventDefault(); }, { passive: false });
 
   function cancelPending() {
     if (pending && pending.timer) clearTimeout(pending.timer);
@@ -691,19 +645,17 @@
     drag.ghost.style.top = (y - drag.offsetY) + 'px';
 
     var el = document.elementFromPoint(x, y);
-    // 접힌 요일 위로 드래그하면 자동으로 펼침
-    var daySec = el ? el.closest('.day') : null;
-    if (daySec && daySec.classList.contains('collapsed')) {
-      setCollapsed(daySec, daySec.dataset.ckey, false);
-    }
     var list = el ? el.closest('.task-list') : null;
+    if (!list && el) {
+      var col = el.closest('.col');
+      if (col) list = col.querySelector('.task-list');
+    }
     document.querySelectorAll('.task-list.drag-over').forEach(function (l) {
       if (l !== list) l.classList.remove('drag-over');
     });
     if (!list) { if (drag.placeholder.parentNode) drag.placeholder.remove(); return; }
     list.classList.add('drag-over');
 
-    // 삽입 위치 계산 (드래그 중인 카드 제외)
     var cards = Array.prototype.filter.call(list.querySelectorAll('.task'), function (c) {
       return c !== drag.card;
     });
@@ -723,48 +675,38 @@
     document.querySelectorAll('.task-list.drag-over').forEach(function (l) { l.classList.remove('drag-over'); });
 
     var ph = d.placeholder;
-    if (ph.parentNode) {
-      var list = ph.parentNode;
-      var newLoc = list.dataset.loc;
-      // placeholder 앞에 있는 카드 수 = 삽입 인덱스
-      var idx = 0, node = ph.previousElementSibling;
-      while (node) { if (node.classList.contains('task') && node !== d.card) idx++; node = node.previousElementSibling; }
-      ph.remove();
-      // state 재배열 (같은 주·같은 위치의 카드들 기준)
-      var isDayLoc = (newLoc !== 'backlog' && newLoc !== 'memo');
-      var vk = viewWeekKey();
-      function inList(k) { return k.loc === newLoc && (!isDayLoc || k.week === vk); }
-      state.tasks = state.tasks.filter(function (k) { return k.id !== d.task.id; });
-      d.task.loc = newLoc;
-      d.task.week = isDayLoc ? vk : null;
-      var targetIds = state.tasks.filter(inList);
-      if (idx >= targetIds.length) {
-        // 해당 위치의 마지막 뒤에 삽입
-        var lastOfLoc = -1;
-        for (var i = 0; i < state.tasks.length; i++) if (inList(state.tasks[i])) lastOfLoc = i;
-        state.tasks.splice(lastOfLoc + 1, 0, d.task);
-      } else {
-        var seen = 0, insertAt = state.tasks.length;
-        for (var j = 0; j < state.tasks.length; j++) {
-          if (inList(state.tasks[j])) {
-            if (seen === idx) { insertAt = j; break; }
-            seen++;
-          }
-        }
-        state.tasks.splice(insertAt, 0, d.task);
-      }
-      justDragged = true;
-      setTimeout(function () { justDragged = false; }, 300);
-      persistAndRender();
-    } else {
+    if (!ph.parentNode) {
       ph.remove();
       justDragged = true;
       setTimeout(function () { justDragged = false; }, 300);
       render();
+      return;
     }
+
+    var list = ph.parentNode;
+    var newLoc = list.dataset.loc;
+    // 화면에 보이는 순서 그대로 state 순서를 다시 만든다
+    var order = [];
+    Array.prototype.forEach.call(list.children, function (node) {
+      if (node === ph) order.push(d.task.id);
+      else if (node.classList && node.classList.contains('task') && node.dataset.id !== d.task.id) order.push(node.dataset.id);
+    });
+    ph.remove();
+
+    d.task.loc = newLoc;
+    var others = state.tasks.filter(function (k) { return k.id !== d.task.id; });
+    var byId = {};
+    others.forEach(function (k) { if (k.loc === newLoc) byId[k.id] = k; });
+    var ordered = order.map(function (id) { return (id === d.task.id) ? d.task : byId[id]; })
+                       .filter(function (k) { return !!k; });
+    var rest = others.filter(function (k) { return k.loc !== newLoc; });
+    state.tasks = rest.concat(ordered);
+
+    justDragged = true;
+    setTimeout(function () { justDragged = false; }, 300);
+    persistAndRender();
   }
 
-  /* 화면 가장자리 자동 스크롤 */
   function autoScrollLoop() {
     if (!drag) return;
     var EDGE = 70, SPEED = 14;
@@ -773,72 +715,25 @@
     requestAnimationFrame(autoScrollLoop);
   }
 
-  /* ---- add task ---- */
-  var input = document.getElementById('newTask');
-  function addTask() {
-    var v = input.value.trim();
-    if (!v) return;
-    state.tasks.push({ id: uid(), text: v, kind: 'normal', due: null, done: false, loc: 'backlog' });
-    input.value = '';
-    persistAndRender();
-    input.focus();
+  /* ---- Clear Done (2단계 확인) ---- */
+  var clearBtn = document.getElementById('clearDoneBtn');
+  var armed = false, armTimer = null;
+  function disarm() {
+    armed = false;
+    clearBtn.textContent = 'Clear Done';
+    clearBtn.classList.remove('danger-armed');
   }
-  document.getElementById('addBtn').addEventListener('click', addTask);
-  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') addTask(); });
-
-  /* ---- add memo (기억해둘 일) ---- */
-  var memoInput = document.getElementById('newMemo');
-  function addMemo() {
-    var v = memoInput.value.trim();
-    if (!v) return;
-    state.tasks.push({ id: uid(), text: v, kind: 'normal', due: null, done: false, loc: 'memo' });
-    memoInput.value = '';
+  clearBtn.addEventListener('click', function () {
+    if (!armed) {
+      armed = true;
+      clearBtn.textContent = 'Click again to clear';
+      clearBtn.classList.add('danger-armed');
+      armTimer = setTimeout(disarm, 3000);
+      return;
+    }
+    clearTimeout(armTimer); disarm();
+    state.tasks = state.tasks.filter(function (t) { return t.loc === 'memo' || !t.done; });
     persistAndRender();
-    memoInput.focus();
-  }
-  document.getElementById('addMemoBtn').addEventListener('click', addMemo);
-  memoInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') addMemo(); });
-
-  /* ---- new week: 잔여 업무 이월 다이얼로그 ---- */
-  var nwOverlay = document.getElementById('newWeekOverlay');
-  document.getElementById('newWeekBtn').addEventListener('click', function () {
-    // "다음 주" 화면에서는 그 다음 주가 없으므로 강제 이월 옵션 숨김
-    document.getElementById('nwNext').style.display = (viewOffset === 0) ? '' : 'none';
-    nwOverlay.classList.add('show');
-  });
-  document.getElementById('nwNext').addEventListener('click', function () {
-    var vk = viewWeekKey();
-    var nd = viewWeekDate(); nd.setDate(nd.getDate() + 7);
-    var nk = ymd(nd);
-    function target(t) { return t.loc !== 'backlog' && t.loc !== 'memo' && t.week === vk; }
-    state.tasks = state.tasks.filter(function (t) { return !(target(t) && t.done); });
-    state.tasks.forEach(function (t) { if (target(t)) t.week = nk; });
-    nwOverlay.classList.remove('show');
-    setWeekView(1);   // 이월 결과를 바로 다음 주 화면으로 보여줌
-    persistAndRender();
-  });
-  document.getElementById('nwCancel').addEventListener('click', function () {
-    nwOverlay.classList.remove('show');
-  });
-  document.getElementById('nwCarry').addEventListener('click', function () {
-    // 지금 보고 있는 주만 정리. Reminder(memo)는 항상 그대로 유지
-    var vk = viewWeekKey();
-    function target(t) { return t.loc !== 'backlog' && t.loc !== 'memo' && t.week === vk; }
-    state.tasks = state.tasks.filter(function (t) { return !(target(t) && t.done); });
-    state.tasks.forEach(function (t) { if (target(t)) { t.loc = 'backlog'; t.week = null; } });
-    nwOverlay.classList.remove('show');
-    persistAndRender();
-  });
-  document.getElementById('nwKeep').addEventListener('click', function () {
-    var vk = viewWeekKey();
-    state.tasks = state.tasks.filter(function (t) {
-      return !(t.loc !== 'backlog' && t.loc !== 'memo' && t.week === vk && t.done);
-    });
-    nwOverlay.classList.remove('show');
-    persistAndRender();
-  });
-  nwOverlay.addEventListener('click', function (e) {
-    if (e.target === nwOverlay) nwOverlay.classList.remove('show');
   });
 
   /* ---- export / import ---- */
@@ -859,7 +754,16 @@
     reader.onload = function () {
       try {
         var data = JSON.parse(reader.result);
-        if (data && Array.isArray(data.tasks)) { state = data; persistAndRender(); }
+        if (data && Array.isArray(data.tasks)) {
+          state = data;
+          if (!state.mottos) state.mottos = {};
+          if (!state.challenges) state.challenges = {};
+          state.tasks.forEach(function (t) {
+            if (!t.kind) t.kind = 'normal';
+            if (!LOC_SET[t.loc]) t.loc = (t.loc === 'memo') ? 'memo' : 'later';
+          });
+          persistAndRender();
+        }
       } catch (e) { /* 무시 */ }
       importFile.value = '';
     };
@@ -868,11 +772,7 @@
 
   /* =====================================================
      실시간 동기화 (Firebase Realtime Database REST)
-     - 설정: DB URL + 동기화 코드 → 이 기기에 저장
-     - 저장 시 0.8초 뒤 서버로 전송, 3초마다 변경 확인
-     - 최신 updatedAt 우선 (마지막 수정이 이김)
   ===================================================== */
-  var SYNC_KEY = 'weekly-checklist-sync';
   function loadSync() {
     try { var raw = localStorage.getItem(SYNC_KEY); return raw ? JSON.parse(raw) : null; }
     catch (e) { return null; }
@@ -920,15 +820,12 @@
   function pullNow() {
     var url = endpoint();
     if (!url || syncBusy) return;
-    // 카드 텍스트 편집 중에는 덮어쓰지 않음
-    if (document.querySelector('.task .txt input')) return;
+    if (document.querySelector('.task .txt input')) return;   // 편집 중엔 덮어쓰지 않음
+    if (mottoEl.querySelector('input')) return;
     if (drag) return;
     syncBusy = true;
     fetch(url)
-      .then(function (r) {
-        if (!r.ok) throw new Error(r.status);
-        return r.json();
-      })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (remote) {
         syncBusy = false;
         if (remote && Array.isArray(remote.tasks)) {
@@ -936,7 +833,10 @@
             state = remote;
             if (!state.mottos) state.mottos = {};
             if (!state.challenges) state.challenges = {};
-            state.tasks.forEach(function (t) { if (!t.kind) t.kind = 'normal'; });
+            state.tasks.forEach(function (t) {
+              if (!t.kind) t.kind = 'normal';
+              if (!LOC_SET[t.loc]) t.loc = (t.loc === 'memo') ? 'memo' : 'later';
+            });
             saveState(state);
             render();
             setStatus('Sync: connected · received ' + timeStr(), 'on');
@@ -944,7 +844,6 @@
             setStatus('Sync: connected · checked ' + timeStr(), 'on');
           }
         } else if (remote === null) {
-          // 서버가 비어 있으면 현재 데이터를 올림
           pushNow();
         }
       })
@@ -996,11 +895,10 @@
 
   /* =====================================================
      Monthly Challenge
-     - 달력의 날짜 셀을 탭할 때마다 없음 → 달성(✓) → 미달성(✗) → 없음
   ===================================================== */
+  var tasksBtn = document.getElementById('tasksBtn');
   var challengeBtn = document.getElementById('challengeBtn');
   var challengeView = document.getElementById('challengeView');
-  var layoutEl = document.querySelector('.layout');
   var chOffset = 0;
   var MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June',
                      'July', 'August', 'September', 'October', 'November', 'December'];
@@ -1017,16 +915,18 @@
     layoutEl.style.display = 'none';
     challengeView.style.display = '';
     challengeBtn.classList.add('tab-active');
-    weekThisBtn.classList.remove('tab-active');
-    weekNextBtn.classList.remove('tab-active');
+    tasksBtn.classList.remove('tab-active');
     renderChallenges();
   }
-  function showWeekly() {
+  function showTasks() {
     challengeView.style.display = 'none';
     layoutEl.style.display = '';
     challengeBtn.classList.remove('tab-active');
+    tasksBtn.classList.add('tab-active');
+    render();
   }
   challengeBtn.addEventListener('click', showChallenge);
+  tasksBtn.addEventListener('click', showTasks);
 
   function persistChallenges() {
     state.updatedAt = Date.now();
@@ -1050,7 +950,7 @@
       return;
     }
     var daysInMonth = new Date(d0.getFullYear(), d0.getMonth() + 1, 0).getDate();
-    var firstDow = (d0.getDay() + 6) % 7; // Mon = 0
+    var firstDow = (d0.getDay() + 6) % 7;
     var todayD = new Date(); todayD.setHours(0, 0, 0, 0);
     items.forEach(function (c) {
       if (!c.days) c.days = {};
@@ -1138,6 +1038,9 @@
     if (!v) return;
     var mk = chKey();
     if (!state.challenges[mk]) state.challenges[mk] = [];
+    if (!Array.isArray(state.challenges[mk])) {
+      state.challenges[mk] = Object.keys(state.challenges[mk]).map(function (k) { return state.challenges[mk][k]; });
+    }
     state.challenges[mk].push({ id: uid(), name: v, days: {} });
     chInput.value = '';
     persistChallenges();
